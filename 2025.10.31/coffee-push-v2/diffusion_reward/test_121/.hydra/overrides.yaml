@@ -1,0 +1,3 @@
+- task=coffee-push-v2
+- reward=diffusion_reward
+- reward.expl_update_interval=1

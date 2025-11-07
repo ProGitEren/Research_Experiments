@@ -1,0 +1,67 @@
+frame_stack: 1
+action_repeat: 3
+discount: 0.99
+num_seed_frames: 4000
+update_every_steps: 2
+eval_every_frames: 20000
+num_eval_episodes: 10
+save_snapshot: false
+use_wandb: false
+replay_buffer_size: 1000000
+replay_buffer_num_workers: 4
+nstep: 3
+batch_size: 256
+seed: 121
+device: cuda
+save_video: true
+save_train_video: false
+use_tb: true
+exp_name: test
+lr: 0.0001
+feature_dim: 50
+use_rm: true
+domain: metaworld
+task_name: coffee-push-v2
+num_train_frames: 3100000
+stddev_schedule: linear(1.0,0.1,3000000)
+agent:
+  _target_: diffusion_reward.rl.drqv2.agent.DrQV2Agent
+  obs_shape: ???
+  action_shape: ???
+  device: ${device}
+  lr: ${lr}
+  critic_target_tau: 0.01
+  update_every_steps: 2
+  use_tb: ${use_tb}
+  num_expl_steps: 2000
+  hidden_dim: 1024
+  feature_dim: ${feature_dim}
+  stddev_schedule: ${stddev_schedule}
+  stddev_clip: 0.3
+reward:
+  task_name: ${task_name}
+  obs_shape: ???
+  action_shape: ???
+  rm_model: diffusion_reward
+  video_model: vqdiffusion
+  pretrain_rm: true
+  ckpt_path: /exp_local/video_models/${reward.video_model}/${domain}/checkpoint/best.pth
+  cfg_path: /exp_local/video_models/${reward.video_model}/${domain}/.hydra/config.yaml
+  stat_path: /diffusion_reward/models/reward_models/statistics/${reward.rm_model}/${reward.reward_type}/${domain}.yaml
+  reward_type: entropy
+  skip_step: 9
+  noise: true
+  num_sample: 1
+  noise_scale: 1
+  use_std: true
+  use_expl_reward: true
+  expl_reward:
+    _target_: diffusion_reward.models.reward_models.expl_rewards.rnd.RND
+    obs_shape: ???
+    action_shape: ???
+    device: ${device}
+  expl_lr: ${lr}
+  expl_scale: 0.05
+  expl_std: true
+  expl_update_interval: 1
+  use_env_reward: true
